@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A140E 3D Transmission Lab</title>
+<style>
+:root{--bg:#0a1220;--panel:#111d30;--line:#293b54;--text:#eaf1fb;--muted:#9aacc3;--blue:#50b7ff;--green:#52d4a5;--amber:#f3bd69}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,sans-serif}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#0d192b;border-bottom:1px solid var(--line);gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2f9fe8,#53d0a1);display:grid;place-items:center;color:#061421;font-weight:900;font-size:20px}
+h1{font-size:15px;margin:0}.sub{font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:4px}
+.badge{font-size:10px;border:1px solid #356c60;color:#8de3c4;background:#10342e;border-radius:99px;padding:6px 9px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 365px;height:calc(100vh - 62px)}
+#stage{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 40%,#1b2e49,#0a1424 70%)}canvas{width:100%;height:100%;display:block}
+.hint{position:absolute;left:15px;bottom:14px;background:#0a1728d9;color:#b5c6dc;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:11px}
+.tools{position:absolute;top:14px;right:14px;display:flex;gap:7px;flex-wrap:wrap}
+button{background:#1a2a42;color:var(--text);border:1px solid #344963;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;font-size:12px}
+button:hover{border-color:var(--blue)}button.primary{background:#1478b8;border-color:#268fce}
+aside{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:15px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:12px;margin:0 0 9px;color:#d7e8fc;letter-spacing:.04em}
+.muted{color:var(--muted);font-size:11px;line-height:1.5}
+.card{background:#0d192b;border:1px solid var(--line);border-radius:11px;padding:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.list{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+.part{width:100%;display:grid;grid-template-columns:9px 1fr auto;gap:8px;text-align:left;align-items:center;background:#101f33;border:1px solid transparent;padding:8px}
+.part.active{border-color:#389bd7;background:#15304b}.dot{width:8px;height:8px;border-radius:3px}
+.part b{font-size:11px;display:block}.part small{font-size:9px;color:var(--muted)}
+.detail{font-size:12px;line-height:1.55;color:#d8e4f4}.kv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.kv div{background:#132238;padding:8px;border-radius:7px}.kv span{display:block;font-size:9px;color:var(--muted);margin-bottom:3px}.kv b{font-size:11px}
+.steps{display:flex;flex-direction:column;gap:7px;max-height:270px;overflow:auto}.step{padding:9px;background:#101f33;border:1px solid var(--line);border-radius:8px;cursor:pointer}.step.active{border-color:var(--blue)}.step b{font-size:11px}.step p{font-size:10px;color:#adbed3;line-height:1.5;margin:5px 0 0}
+.notice{font-size:10px;color:#b9c9dc;line-height:1.55;border-left:3px solid var(--amber);padding:7px 9px;background:#201d19;border-radius:5px}
+@media(max-width:850px){main{height:auto;min-height:calc(100vh - 62px);grid-template-columns:1fr;grid-template-rows:58vh auto}#stage{min-height:390px}aside{border-left:0;border-top:1px solid var(--line)}header{padding:0 12px}.badge{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">A</div><div><h1>A140E 3D TRANSMISSION LAB</h1><div class="sub">FORWARD CLUTCH C1 · INTERACTIVE TRAINING MODEL</div></div></div><span class="badge">BẢN THỬ NGHIỆM 0.2 · KÍCH THƯỚC ƯỚC LƯỢNG</span></header>
+<main>
+<section id="stage"><canvas id="view"></canvas><div class="tools"><button id="reset">↺ Góc nhìn</button><button id="explode" class="primary">Tách cụm</button><button id="trans">Ẩn/hiện drum</button></div><div class="hint">Kéo chuột để xoay · Cuộn để zoom · Chọn chi tiết ở bảng bên phải</div></section>
+<aside>
+<div><h2>Forward Clutch (C1)</h2><div class="muted">Hộp số tự động Toyota A140E · mô hình 3D tham số phục vụ học tập</div></div>
+<div class="card"><div class="row"><h3>ĐIỀU KHIỂN MÔ HÌNH</h3><span class="muted" id="explodeLabel">Thu gọn</span></div><div class="row muted"><span>Mức tách cụm</span><b id="explodeValue">0%</b></div><input id="explodeRange" type="range" min="0" max="100" value="0"><div class="controls" style="margin-top:9px"><button id="showAll">Hiện tất cả</button><button id="hideAll">Ẩn tất cả</button><button id="spin">Xoay tự động</button><button id="section">Mặt cắt: tắt</button></div></div>
+<div class="card"><h3>DANH SÁCH CHI TIẾT</h3><div id="parts" class="list"></div></div>
+<div class="card"><h3>THÔNG TIN CHI TIẾT ĐANG CHỌN</h3><div id="detail" class="detail"></div></div>
+<div class="card"><div class="row"><h3>QUY TRÌNH THÁO / LẮP</h3><select id="mode" style="background:#17263d;color:white;border:1px solid #344963;border-radius:7px;padding:6px;font-size:11px"><option value="remove">Tháo</option><option value="install">Lắp</option></select></div><div class="row" style="margin:5px 0 9px"><button id="prev">← Trước</button><span class="muted" id="stepCount">1 / 8</span><button id="next">Tiếp →</button></div><div id="steps" class="steps"></div></div>
+<div class="card"><h3>THÔNG SỐ THAM CHIẾU</h3><div class="kv"><div><span>Khe hở C1</span><b>0,50–1,30 mm</b></div><div><span>Lò xo hồi piston</span><b>18 cái</b></div><div><span>Steel plates (P)</span><b>5 cái</b></div><div><span>Friction discs (D)</span><b>4 cái</b></div><div><span>Flange tham chiếu</span><b>2,60 mm</b></div><div><span>Thứ tự xếp</span><b>P-D-P-D-P-D-P-D-P</b></div></div></div>
+<div class="notice">Lưu ý kỹ thuật: kích thước tổng thể và hình học 3D chưa có trong bản vẽ chế tạo là ước lượng để mô phỏng. Thông số khe hở và trình tự lắp lấy từ tài liệu ATSG Toyota A140/A140E, trang in 32–34. Không dùng mô hình này làm bản vẽ chế tạo hoặc căn cứ sửa chữa thực tế.</div><div class="muted">Prototype học tập · Hình học tham số minh họa · Nguồn quy trình: ATSG Toyota A140/A140E.</div>
+</aside></main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const canvas=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1728);
+const camera=new THREE.PerspectiveCamera(42,1,.1,2000);camera.position.set(210,180,260);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xc9e4ff,0x253247,2));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(130,180,180);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0x5aaeff,1.1);fill.position.set(-150,20,-100);scene.add(fill);
+const grid=new THREE.GridHelper(340,34,0x38506a,0x203149);grid.position.y=-63;scene.add(grid);
+const root=new THREE.Group();scene.add(root);
+const mat=(c,m=.35,r=.48)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const steel=mat(0x91a5b9,.82,.28),darkSteel=mat(0x52677d,.8,.32),friction=mat(0x9a5732,.25,.68),alum=mat(0xb9c5d0,.72,.3),rubber=mat(0x262d36,.05,.9),springMat=mat(0xc6d1dc,.85,.25),highlight=mat(0x55c6ff,.5,.25);
+const parts=[];
+function addPart(id,name,group,source,confidence,desc,mesh,baseZ,explodeZ,dim){mesh.userData.partId=id;mesh.castShadow=true;mesh.receiveShadow=true;mesh.position.z=baseZ;root.add(mesh);parts.push({id,name,group,source,confidence,desc,mesh,baseZ,explodeZ,dim,visible:true});}
+function cyl(r,h,material){return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,72),material)}
+function ring(ro,ri,h,material){const s=new THREE.Shape();s.absarc(0,0,ro,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(0,0,ri,0,Math.PI*2,true);s.holes.push(hole);const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:72});g.rotateX(Math.PI/2);g.translate(0,h/2,0);return new THREE.Mesh(g,material)}
+function addRing(id,name,group,source,conf,desc,ro,ri,h,material,z,ez,dim){addPart(id,name,group,source,conf,desc,ring(ro,ri,h,material),z,ez,dim)}
+const drum=new THREE.Group();drum.add(cyl(78,18,alum));const wall=new THREE.Mesh(new THREE.CylinderGeometry(73,73,64,96,1,true),alum);wall.position.y=35;drum.add(wall);const lip=new THREE.Mesh(new THREE.TorusGeometry(73,3,12,96),alum);lip.rotation.x=Math.PI/2;lip.position.y=67;drum.add(lip);
+addPart('C1-001','Forward clutch drum','Housing','Sơ đồ ATSG + hình học ước lượng','B/C','Thân trống ly hợp; kích thước tổng thể ước lượng.',drum,0,0,'Ø ngoài ≈ 156 mm · cao ≈ 82 mm');
+addRing('C1-002','Thrust washer','Bearing / washer','Sơ đồ ATSG','B','Vòng đệm chặn.',76,42,3,steel,0,80,'Ø ngoài ≈ 152 mm · dày ≈ 3 mm');
+addRing('C1-003','Bearing race (rear)','Bearing / washer','Sơ đồ ATSG','B','Race phía sau; hình học ước lượng.',70,50,4,darkSteel,0,92,'Ø ngoài ≈ 140 mm · dày ≈ 4 mm');
+addRing('C1-004','Clutch piston','Piston','Sơ đồ ATSG','B/C','Piston thủy lực; kích thước ước lượng.',67,40,10,alum,20,115,'Ø ngoài ≈ 134 mm · dày ≈ 10 mm');
+addRing('C1-005','Piston O-ring inner','Seal','Sơ đồ ATSG','B','Vòng làm kín phía trong piston.',42,39,3,rubber,29,133,'Tiết diện ≈ 2 mm · ước lượng');
+addRing('C1-006','Piston O-ring outer','Seal','Sơ đồ ATSG','B','Vòng làm kín phía ngoài piston.',66,63,3,rubber,29,143,'Tiết diện ≈ 2 mm · ước lượng');
+addRing('C1-007','Spring retainer','Spring group','Sơ đồ ATSG','B/C','Đĩa giữ 18 lò xo hồi piston.',60,32,5,steel,38,155,'Ø ngoài ≈ 120 mm · dày ≈ 5 mm');
+for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=Math.cos(a)*48,z=Math.sin(a)*48;const g=new THREE.Group();const tor=new THREE.Mesh(new THREE.TorusGeometry(3.1,1.05,8,18),springMat);tor.position.set(x,0,z);g.add(tor);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,13,10),springMat);stem.position.set(x,6.5,z);g.add(stem);addPart('C1-SP-'+String(i+1).padStart(2,'0'),'Piston return spring '+(i+1),'Spring group','ATSG: 18 springs; hình học ước lượng','A/B','Một trong 18 lò xo hồi piston; kích thước ước lượng.',g,44,165,'18 cái · kích thước ước lượng');}
+addRing('C1-008','Spring retainer snap ring','Retaining ring','Sơ đồ ATSG','B/C','Vòng hãm giữ spring retainer.',64,61,2.5,steel,51,175,'Ø ngoài ≈ 128 mm · dày ≈ 2,5 mm');
+const seq=['P','D','P','D','P','D','P','D','P'];let pn=0,dn=0;seq.forEach((t,i)=>{const isP=t==='P';if(isP)pn++;else dn++;addRing('C1-'+(isP?'P':'D')+'-'+(isP?pn:dn),isP?'Steel plate '+pn:'Friction disc '+dn,'Clutch pack','ATSG A140E assembly order','A/B',isP?'Đĩa thép; chiều dày ước lượng.':'Đĩa ma sát; chiều dày ước lượng.',isP?61:62,isP?44:43,isP?2:2.8,isP?steel:friction,59+i*5.5,185+i*9,isP?'Chiều dày ≈ 2 mm · ước lượng':'Chiều dày ≈ 2,8 mm · ước lượng');});
+addRing('C1-009','Flange','Clutch pack','ATSG A140E','A','Flange tham chiếu 2,60 mm theo tài liệu.',65,43,2.6,alum,112,275,'2,60 mm · theo ATSG');
+addRing('C1-010','Outer snap ring','Retaining ring','ATSG A140E','B/C','Vòng hãm ngoài giữ bộ đĩa.',70,67,3,steel,117,290,'Ø ngoài ≈ 140 mm · ước lượng');
+addRing('C1-011','Bearing race (front)','Bearing / washer','Sơ đồ ATSG','B','Race phía trước cụm.',71,50,4,darkSteel,126,308,'Ø ngoài ≈ 142 mm · ước lượng');
+addRing('C1-012','Thrust bearing','Bearing / washer','Sơ đồ ATSG','B','Ổ bi chặn; mô hình giản lược.',69,49,3,steel,132,325,'Ø ngoài ≈ 138 mm · ước lượng');
+addRing('C1-013','Oil seal ring set','Seal','Sơ đồ ATSG','B','Vòng làm kín dầu.',45,41,2,rubber,141,340,'2 vòng · kích thước ước lượng');
+const colors={'Housing':'#aebdca','Bearing / washer':'#8299ad','Piston':'#d4dde5','Seal':'#68717c','Spring group':'#bac8d7','Clutch pack':'#bd835d','Retaining ring':'#91a5b9'};
+let selected=parts[0],autoSpin=false,sectionOn=false,stepIndex=0;
+function renderParts(){const box=document.querySelector('#parts');box.innerHTML='';parts.forEach(p=>{const b=document.createElement('button');b.className='part'+(p===selected?' active':'');b.innerHTML='<span class="dot" style="background:'+(colors[p.group]||'#aaa')+'"></span><span><b>'+p.name+'</b><small>'+p.id+' · '+p.group+'</small></span><span class="muted">'+(p.visible?'●':'○')+'</span>';b.onclick=()=>{selected=p;renderParts();renderDetail();};b.oncontextmenu=e=>{e.preventDefault();p.visible=!p.visible;p.mesh.visible=p.visible;renderParts();};box.appendChild(b);});}
+function renderDetail(){const p=selected;document.querySelector('#detail').innerHTML='<b>'+p.name+'</b><div class="muted">'+p.id+' · '+p.group+'</div><p>'+p.desc+'</p><div class="kv"><div><span>Nguồn dữ liệu</span><b>'+p.source+'</b></div><div><span>Mức xác thực</span><b>'+p.confidence+'</b></div><div style="grid-column:1/-1"><span>Kích thước / ghi chú</span><b>'+p.dim+'</b></div></div>';}
+function setExplode(v){const n=Number(v)/100;parts.forEach(p=>p.mesh.position.z=p.baseZ+(p.explodeZ-p.baseZ)*n);document.querySelector('#explodeValue').textContent=v+'%';document.querySelector('#explodeLabel').textContent=n?'Đang tách':'Thu gọn';}
+const removeSteps=[['Tháo bearing và race','Tháo vòng bi chặn và race hai phía; ghi nhớ vị trí.'],['Đo khe hở C1','Dùng căn lá đo khoảng cách giữa snap ring và flange.'],['Tháo outer snap ring','Tháo vòng hãm khỏi clutch drum.'],['Tháo flange và bộ đĩa','Tháo flange, 4 friction disc và 5 steel plate; giữ thứ tự.'],['Nén lò xo hồi','Dùng SST 09350-32011 nén lò xo hồi piston.'],['Tháo retainer và 18 lò xo','Tháo snap ring, spring retainer và 18 lò xo.'],['Tháo piston','Dùng khí nén tại đường cấp dầu để đưa piston ra.'],['Kiểm tra piston và seal','Kiểm tra piston, van một chiều và O-ring.']];
+const installSteps=[['Lắp O-ring mới','Lắp O-ring lên piston và bôi trơn bằng ATF.'],['Lắp piston vào drum','Ấn piston vào clutch drum, tránh làm hư O-ring.'],['Lắp lò xo và retainer','Lắp 18 lò xo hồi và spring retainer.'],['Nén lò xo, lắp snap ring','Dùng SST nén lò xo và lắp snap ring đúng rãnh.'],['Lắp bộ đĩa P-D','Lắp 5 steel plates và 4 friction discs theo P-D-P-D-P-D-P-D-P.'],['Lắp flange và snap ring','Lắp flange đúng chiều, sau đó lắp outer snap ring.'],['Kiểm tra khe hở','Đo khe hở C1: 0,50–1,30 mm.'],['Kiểm tra piston','Cấp khí nén vào đường dầu và xác nhận piston di chuyển.'],['Lắp bearing và race','Lắp bearing và race đúng vị trí ban đầu.']];
+function renderSteps(){const arr=document.querySelector('#mode').value==='remove'?removeSteps:installSteps;stepIndex=Math.min(stepIndex,arr.length-1);document.querySelector('#stepCount').textContent=(stepIndex+1)+' / '+arr.length;const h=document.querySelector('#steps');h.innerHTML='';arr.forEach((s,i)=>{const d=document.createElement('div');d.className='step'+(i===stepIndex?' active':'');d.innerHTML='<b>'+String(i+1).padStart(2,'0')+'. '+s[0]+'</b><p>'+s[1]+'</p>';d.onclick=()=>{stepIndex=i;renderSteps();};h.appendChild(d);});}
+document.querySelector('#explodeRange').oninput=e=>setExplode(e.target.value);document.querySelector('#explode').onclick=()=>{const n=document.querySelector('#explodeRange'),v=Number(n.value)===0?100:0;n.value=v;setExplode(v);};
+document.querySelector('#trans').onclick=()=>{parts[0].visible=!parts[0].visible;parts[0].mesh.visible=parts[0].visible;renderParts();};
+document.querySelector('#showAll').onclick=()=>{parts.forEach(p=>p.visible=p.mesh.visible=true);renderParts();};document.querySelector('#hideAll').onclick=()=>{parts.forEach(p=>p.visible=p.mesh.visible=false);renderParts();};
+document.querySelector('#spin').onclick=()=>{autoSpin=!autoSpin;document.querySelector('#spin').textContent=autoSpin?'Dừng xoay':'Xoay tự động';};
+document.querySelector('#section').onclick=()=>{sectionOn=!sectionOn;parts[0].mesh.traverse(o=>{if(o.isMesh){o.material.transparent=sectionOn;o.material.opacity=sectionOn?.18:1;o.material.side=THREE.DoubleSide;}});document.querySelector('#section').textContent='Mặt cắt: '+(sectionOn?'bật':'tắt');};
+document.querySelector('#reset').onclick=()=>{camera.position.set(210,180,260);controls.target.set(0,0,0);controls.update();};
+document.querySelector('#mode').onchange=()=>{stepIndex=0;renderSteps();};document.querySelector('#prev').onclick=()=>{stepIndex=Math.max(0,stepIndex-1);renderSteps();};document.querySelector('#next').onclick=()=>{const a=document.querySelector('#mode').value==='remove'?removeSteps:installSteps;stepIndex=Math.min(a.length-1,stepIndex+1);renderSteps();};
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(canvas);resize();renderParts();renderDetail();renderSteps();
+function animate(){requestAnimationFrame(animate);if(autoSpin)root.rotation.y+=.003;controls.update();renderer.render(scene,camera);}animate();
+</script></body></html>
